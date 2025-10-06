@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Second Chance | The iPhone Rebirth</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons for the Cart Icon -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Set up custom configuration for Inter font and colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#0f172a', // Even Darker Slate
+                        'accent-neon': '#3B82F6', // Blue Accent
+                        'accent-pink': '#EC4899', // Pink Accent
+                        'card-bg': '#1e293b', // Darker Card Background
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <!-- Custom CSS for a cool, slightly edgy look and modal styling -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+        .card-glow {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+        }
+        .card-glow:hover {
+            transform: translateY(-5px) rotate(0.5deg);
+            box-shadow: 0 20px 25px -5px rgba(59, 130, 246, 0.2), 0 8px 10px -6px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Styling for the floating joke notification */
+        #joke-notification {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 50;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+        }
+        .show-joke {
+            opacity: 1 !important;
+            transform: translateX(0) !important;
+        }
+
+        /* Cart Modal Styles */
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="bg-primary-dark text-white p-4 sm:p-8">
+
+    <!-- Floating Joke Notification -->
+    <div id="joke-notification" class="bg-accent-pink text-white p-4 rounded-lg shadow-2xl max-w-xs md:max-w-sm">
+        <p class="font-semibold text-lg" id="joke-message">Item added! Just kidding.</p>
+    </div>
+
+    <!-- Floating Cart Icon -->
+    <div class="fixed bottom-6 right-6 z-40">
+        <button id="cart-button" class="bg-accent-neon hover:bg-blue-600 text-white p-4 rounded-full shadow-xl shadow-accent-neon/50 transition duration-300 transform hover:scale-105 flex items-center justify-center relative">
+            <!-- Lucide Shopping Cart Icon -->
+            <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.72a2 2 0 0 0 2-1.58L23 6H6"/></svg>
+            <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-accent-pink rounded-full">0</span>
+        </button>
+    </div>
+
+    <!-- Cart Modal (Hidden by Default) -->
+    <div id="cart-modal" class="fixed inset-0 hidden modal-overlay items-center justify-center">
+        <div class="bg-card-bg rounded-xl shadow-2xl max-w-lg w-11/12 m-4 p-6 sm:p-8 border border-gray-700 relative">
+            
+            <h2 class="text-3xl font-bold mb-4 text-accent-neon">Your Loot Box (The Cart)</h2>
+            <p class="text-gray-400 mb-6">
+                Hope you remembered to check your bank balance. (Spoiler: It's fine, our prices rock.)
+            </p>
+
+            <div id="cart-items-container" class="space-y-4 max-h-80 overflow-y-auto pr-2">
+                <!-- Cart items will be rendered here -->
+            </div>
+            
+            <div class="mt-6 pt-4 border-t border-gray-700">
+                <div class="flex justify-between items-center text-xl font-bold mb-4">
+                    <span>Total (Before Student Loan):</span>
+                    <span id="cart-total" class="text-accent-pink">$0.00</span>
+                </div>
+                
+                <button id="checkout-button" class="w-full bg-accent-neon hover:bg-blue-600 text-white font-bold py-3 rounded-lg transition duration-300 transform active:scale-[0.98]">
+                    Checkout (Risk It For The Biscuit)
+                </button>
+                <button id="close-modal-button" class="w-full mt-2 text-gray-400 hover:text-white py-2 rounded-lg transition duration-300">
+                    Keep Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto">
+
+        <!-- Header and Playful Tone (New Name) -->
+        <header class="text-center py-12 mb-10 border-b border-gray-700">
+            <h1 class="text-5xl sm:text-7xl font-extrabold tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-accent-neon to-accent-pink leading-tight">
+                SECOND CHANCE.
+            </h1>
+            <p class="mt-4 text-xl sm:text-2xl font-light text-gray-300">
+                <!-- The playful, targeted joke -->
+                Listen, this site is **for people 18-25**. If you're older, sorry, you can't afford these. <br class="hidden sm:inline"> (Joking, but seriously, our prices are ridiculous.)
+            </p>
+        </header>
+
+        <!-- Product Grid Section -->
+        <section>
+            <h2 class="text-3xl font-bold mb-8 text-center sm:text-left">The Devices That Deserved a Second Chance</h2>
+
+            <!-- Product cards will be dynamically inserted here by JavaScript -->
+            <div id="product-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Dynamic Content Area -->
+            </div>
+        </section>
+
+        <!-- Footer / Contact Info -->
+        <footer class="text-center mt-16 pt-8 border-t border-gray-700">
+            <p class="text-gray-500 text-sm">
+                &copy; 2025 SECOND CHANCE. All rights reserved. <br>
+                Seriously though, all devices are certified refurbished and tested. (We're not *that* shady.)
+            </p>
+            <div class="mt-4">
+                <a href="#" class="text-accent-neon hover:text-accent-pink text-sm mx-2">Warranty Info</a>
+                <span class="text-gray-600">|</span>
+                <a href="#" class="text-accent-neon hover:text-accent-pink text-sm mx-2">Student Discount?</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        // --- Core Application Data ---
+        let cart = [];
+
+        // Data structure for products, including jokes for the cart system
+        const products = [
+            // Added iPhone 15 for a premium option - Uses a modern phone emoji 📱 and blue accent
+            { id: 1, name: "iPhone 15 (Base)", price: 799, status: "Excellent (Like it never left the box)", 
+              imgUrl: "https://placehold.co/300x300/1e293b/3B82F6?text=📱+iPhone+15", 
+              description: "So new, its previous owner probably just upgraded because their favorite influencer told them to.", 
+              joke: "An iPhone 15 for this price? You're basically stealing. Shhh. (Also, don't tell your landlord.)" 
+            },
+            // iPhone 13 Pro - Uses a camera emoji 📸 and pink accent
+            { id: 2, name: "iPhone 13 Pro", price: 599, status: "Near-Perfect (Like your college GPA)", 
+              imgUrl: "https://placehold.co/300x300/1e293b/EC4899?text=📸+13+Pro+Camera", 
+              description: "The one with the killer camera. Still flexing on new phones.", 
+              joke: "You just adopted a retired flagship. Don't worry, it doesn't judge your spending habits yet." 
+            },
+            // iPhone 12 Mini - Uses a compact size emoji 🤏 and rose accent
+            { id: 3, name: "iPhone 12 Mini", price: 349, status: "Great (Minor scuffs, major savings)", 
+              imgUrl: "https://placehold.co/300x300/1e293b/fb7185?text=🤏+12+Mini+Compact", 
+              description: "Fits in your actual pocket. No wrist strain from scrolling TikTok. Perfect for minimalists.", 
+              joke: "Did you just buy an iPhone for the price of two textbooks? Yes, you did. Smart move. (Hope you still passed the class.)" 
+            },
+            // iPhone SE (2nd Gen) - Uses a home button emoji 🔘 and gray accent
+            { id: 4, name: "iPhone SE (2nd Gen)", price: 199, status: "Good (A few battles scars, but works)", 
+              imgUrl: "https://placehold.co/300x300/1e293b/9ca3af?text=🔘+SE+Home+Button", 
+              description: "Look, it's got a Home Button. **Nostalgia Mode: ACTIVATED**. Perfect starter device.", 
+              joke: "Budgeting? We respect it. Your wallet thanks you for not buying avocado toast this month. (Seriously, save the money.)" 
+            }
+        ];
+
+        // --- DOM Elements ---
+        const productListEl = document.getElementById('product-list');
+        const cartCountEl = document.getElementById('cart-count');
+        const jokeNotificationEl = document.getElementById('joke-notification');
+        const jokeMessageEl = document.getElementById('joke-message');
+        const cartModalEl = document.getElementById('cart-modal');
+        const cartItemsContainerEl = document.getElementById('cart-items-container');
+        const cartTotalEl = document.getElementById('cart-total');
+        const cartButtonEl = document.getElementById('cart-button');
+        const closeModalButtonEl = document.getElementById('close-modal-button');
+
+        // --- Utility Functions ---
+
+        /**
+         * Renders the product cards dynamically into the DOM.
+         */
+        function renderProducts() {
+            productListEl.innerHTML = ''; // Clear previous content
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'card-glow bg-card-bg rounded-xl p-6 flex flex-col items-center';
+                
+                // Card HTML structure
+                card.innerHTML = `
+                    <!-- Product Image -->
+                    <img src="${product.imgUrl}" onerror="this.src='https://placehold.co/300x300/1F2937/ffffff?text=${product.name.replace(/\s/g, '+')}'" alt="Refurbished ${product.name}" class="rounded-lg mb-4 w-full h-auto object-cover max-h-64 border border-gray-700">
+                    
+                    <h3 class="text-2xl font-semibold mb-1 text-accent-neon">${product.name}</h3>
+                    
+                    <!-- Relatable Description -->
+                    <p class="text-gray-400 text-center text-sm mb-4 italic flex-grow">
+                        ${product.description}
+                    </p>
+                    
+                    <div class="flex justify-between items-center w-full mt-auto pt-4">
+                        <span class="text-3xl font-bold text-accent-pink">$${product.price}</span>
+                        <button data-product-id="${product.id}" class="add-to-cart-btn bg-accent-neon hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-full transition duration-300 shadow-lg shadow-accent-neon/30 transform active:scale-95 text-sm">
+                            Snag It
+                        </button>
+                    </div>
+                `;
+                productListEl.appendChild(card);
+            });
+            
+            // Attach event listeners after rendering
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', (event) => {
+                    const id = parseInt(event.currentTarget.dataset.productId);
+                    addToCart(id);
+                });
+            });
+        }
+
+        /**
+         * Updates the number displayed on the floating cart icon.
+         */
+        function updateCartCount() {
+            const count = cart.reduce((total, item) => total + item.quantity, 0);
+            cartCountEl.textContent = count;
+        }
+
+        /**
+         * Shows a temporary notification with a joke message.
+         * @param {string} joke - The joke message to display.
+         */
+        function showJoke(joke) {
+            jokeMessageEl.textContent = joke;
+            jokeNotificationEl.classList.add('show-joke');
+
+            // Set a timer to hide the joke after 3.5 seconds
+            setTimeout(() => {
+                jokeNotificationEl.classList.remove('show-joke');
+            }, 3500);
+        }
+
+        /**
+         * Adds a product to the cart and triggers UI updates.
+         * @param {number} productId - The ID of the product to add.
+         */
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+
+            if (product) {
+                const existingItem = cart.find(item => item.id === productId);
+
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ id: productId, name: product.name, price: product.price, quantity: 1 });
+                }
+
+                updateCartCount();
+                showJoke(product.joke);
+                renderCartItems(); // Re-render cart if modal is open (or just to keep data synced)
+            } else {
+                showJoke("Error: Phone not found. Maybe it ran out of battery?");
+            }
+        }
+        
+        /**
+         * Removes one quantity of a product from the cart.
+         * @param {number} productId - The ID of the product to remove.
+         */
+        function removeFromCart(productId) {
+            const itemIndex = cart.findIndex(item => item.id === productId);
+
+            if (itemIndex > -1) {
+                cart[itemIndex].quantity -= 1;
+                // Remove item completely if quantity drops to 0
+                if (cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+                updateCartCount();
+                renderCartItems();
+            }
+        }
+        
+        /**
+         * Renders the current items inside the cart modal.
+         */
+        function renderCartItems() {
+            cartItemsContainerEl.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartItemsContainerEl.innerHTML = `
+                    <p class="text-center py-8 text-gray-500 italic">
+                        Your cart is empty. Your bank account is safe... for now.
+                    </p>
+                `;
+            } else {
+                cart.forEach(item => {
+                    const productInfo = products.find(p => p.id === item.id);
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'flex items-center justify-between bg-primary-dark p-3 rounded-lg border border-gray-700';
+                    itemEl.innerHTML = `
+                        <div class="flex items-center space-x-4">
+                            <!-- Image/Icon placeholder -->
+                            <span class="text-xl text-accent-neon">📱</span> 
+                            <div>
+                                <p class="font-semibold">${item.name}</p>
+                                <p class="text-sm text-gray-400">$${item.price} x ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <span class="font-bold text-lg text-accent-pink">$${itemTotal.toFixed(2)}</span>
+                            <button data-product-id="${item.id}" class="remove-from-cart-btn text-gray-500 hover:text-red-500 transition duration-200">
+                                <!-- Trash Icon SVG -->
+                                <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    `;
+                    cartItemsContainerEl.appendChild(itemEl);
+                });
+                
+                // Attach event listeners for removal
+                document.querySelectorAll('.remove-from-cart-btn').forEach(button => {
+                    button.addEventListener('click', (event) => {
+                        const id = parseInt(event.currentTarget.dataset.productId);
+                        removeFromCart(id);
+                    });
+                });
+            }
+
+            cartTotalEl.textContent = `$${total.toFixed(2)}`;
+        }
+        
+        /**
+         * Shows the cart modal.
+         */
+        function openCartModal() {
+            renderCartItems();
+            cartModalEl.classList.remove('hidden');
+            cartModalEl.classList.add('flex');
+        }
+
+        /**
+         * Hides the cart modal.
+         */
+        function closeCartModal() {
+            cartModalEl.classList.add('hidden');
+            cartModalEl.classList.remove('flex');
+        }
+
+        // --- Event Listeners ---
+        window.onload = function() {
+            renderProducts();
+            updateCartCount(); // Initialize count to 0
+
+            // Open cart when the floating button is clicked
+            cartButtonEl.addEventListener('click', openCartModal);
+            
+            // Close cart when the "Keep Shopping" button is clicked
+            closeModalButtonEl.addEventListener('click', closeCartModal);
+
+            // Close cart when the overlay is clicked (but not the modal content itself)
+            cartModalEl.addEventListener('click', (event) => {
+                if (event.target === cartModalEl) {
+                    closeCartModal();
+                }
+            });
+
+            // Prevent checkout for now, just show a friendly message
+            document.getElementById('checkout-button').addEventListener('click', () => {
+                showJoke("Lol, no actual checkout yet. Gotta keep that cash for pizza!");
+            });
+        };
+    </script>
+</body>
+</html>
